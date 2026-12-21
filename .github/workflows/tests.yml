@@ -9,12 +9,16 @@ on:
 jobs:
   tests:
     name: DOT and Graphviz export
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Install Graphviz
-        run: sudo apt-get update && sudo apt-get install -y graphviz
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y graphviz libgvplugin-neato-layout8
+          printf '%s\n' 'digraph { a -> b }' | circo -Tpng -o "$RUNNER_TEMP/circo-test.png"
+          test -s "$RUNNER_TEMP/circo-test.png"
       - name: Set up MATLAB
         uses: matlab-actions/setup-matlab@v3
       - name: Run tests
